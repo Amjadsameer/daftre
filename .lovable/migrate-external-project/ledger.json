@@ -1,0 +1,11 @@
+[
+ {"capability":"code","source":"React+Vite frontend, FastAPI backend","outcome":"migrate","status":"done","next_action":"none"},
+ {"capability":"schema","source":"database/schema.sql (users, customers, transactions)","outcome":"migrate","status":"done","next_action":"none"},
+ {"capability":"records","source":"external Supabase customers/transactions","outcome":"migrate","status":"pending","next_action":"user to export customers and transactions CSVs"},
+ {"capability":"auth identities","source":"custom username/bcrypt users table","outcome":"replace with Lovable Cloud email accounts","status":"pending","next_action":"owner signs up with email; existing customers/transactions get assigned to that account on import"},
+ {"capability":"authorization","source":"JWT on FastAPI","outcome":"RLS owner_id per account","status":"done","next_action":"none"},
+ {"capability":"offline sync queue","source":"localStorage + /sync push/pull","outcome":"direct Cloud sync from browser","status":"done","next_action":"none"},
+ {"capability":"pwa install / service worker","source":"vite-plugin-pwa","outcome":"migrate","status":"pending","next_action":"add installable/offline shell per pwa skill"},
+ {"capability":"secrets","source":"SUPABASE_URL/KEY, SECRET_KEY","outcome":"not needed","status":"done","next_action":"none"},
+ {"capability":"verification","source":"-","outcome":"verify","status":"in_progress","next_action":"browser check"}
+]

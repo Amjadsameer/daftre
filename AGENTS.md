@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Ledger data is offline-first: `src/lib/sync-engine.ts` keeps a localStorage cache + ordered op queue and syncs straight to Cloud tables via the browser client; RLS (`owner_id = auth.uid()`) is the only access gate. Why: the app must keep working without internet.
+- The `/` route uses `ssr: false` because everything it renders comes from browser storage.
+- Service worker registers only through `src/lib/register-sw.ts` (vite-plugin-pwa generateSW, never in preview/dev). Why: SW in preview breaks Lovable previews.
+- Migration status lives in `.lovable/migrate-external-project/ledger.json`.
