@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Wallet, Lock, Mail, Sun, Moon, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { supabase } from '@/integrations/external-supabase/client';
 import { useTheme } from '@/lib/theme';
+import InstallAppButton from './InstallAppButton';
 
 export default function LoginPage() {
   const { theme, toggleTheme } = useTheme();
@@ -52,7 +53,8 @@ export default function LoginPage() {
         )}
       </button>
 
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-6 sm:p-8">
+      <div className="relative w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-6 sm:p-8">
+        <InstallAppButton />
         <div className="flex flex-col items-center text-center mb-6">
           <div className="w-14 h-14 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/20 mb-3">
             <Wallet className="w-7 h-7" />
