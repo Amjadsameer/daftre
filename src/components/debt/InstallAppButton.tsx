@@ -67,13 +67,13 @@ export default function InstallAppButton() {
   if (installed) return null;
 
   return (
-    <div className="absolute left-4 top-6 sm:left-6 sm:top-8 z-10">
+    <div className="relative">
       <button
         type="button"
         onClick={install}
         disabled={busy}
         aria-describedby={help ? helpId : undefined}
-        className="flex w-24 sm:w-auto flex-col sm:flex-row items-center justify-center gap-1 rounded-xl border border-border bg-secondary px-2 py-2 text-xs font-bold text-secondary-foreground shadow-sm transition hover:bg-accent disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-secondary px-3 py-2 text-xs font-bold text-secondary-foreground shadow-sm transition hover:bg-accent disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>{busy ? 'جاري التثبيت...' : 'تنزيل التطبيق'}</span>
