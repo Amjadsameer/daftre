@@ -182,7 +182,7 @@ ${statusText}
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3">
               <div>
                 <label className="block text-xs font-bold mb-1">المبلغ (₪)</label>
                 <input
@@ -197,20 +197,6 @@ ${statusText}
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold mb-1">
-                  ربح البياع من العملية (₪) - اختياري
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={profit}
-                  onChange={(e: any) => setProfit(e.target.value)}
-                  placeholder="0.00"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
             </div>
 
             <div>
