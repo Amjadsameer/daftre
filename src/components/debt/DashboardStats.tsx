@@ -1,21 +1,11 @@
-import { TrendingUp, ArrowDownLeft, PiggyBank } from 'lucide-react';
+import { ArrowDownLeft, PiggyBank } from 'lucide-react';
 import { formatILS } from '@/lib/sync-engine';
 
 export default function DashboardStats({
-  totalProfit,
   totalDebtsOwedToMe,
   totalCustomerDeposits,
 }: any) {
   const cards = [
-    {
-      title: 'ربح البياع',
-      subtitle: 'إجمالي الأرباح المسجلة',
-      value: formatILS(totalProfit),
-      icon: TrendingUp,
-      accent: 'text-emerald-600 dark:text-emerald-400',
-      iconBg: 'bg-emerald-100 dark:bg-emerald-950/70',
-      border: 'border-emerald-200/80 dark:border-emerald-900/50',
-    },
     {
       title: 'الديون (لك عند الناس)',
       subtitle: 'مبالغ مستحقة على الزبائن',
@@ -37,7 +27,7 @@ export default function DashboardStats({
   ];
 
   return (
-    <section className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+    <section className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
       {cards.map((card: any) => {
         const Icon = card.icon;
         return (
