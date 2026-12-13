@@ -1,5 +1,5 @@
-// Offline-first local store + sync queue, synced directly to Lovable Cloud.
-import { supabase } from "@/integrations/supabase/client";
+// Offline-first local store + ordered sync queue for the external Supabase project.
+import { supabase } from "@/integrations/external-supabase/client";
 
 export type Customer = { id: string; name: string; phone: string; created_at: string };
 export type Transaction = {

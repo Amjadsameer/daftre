@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/external-supabase/client";
 import Navbar from "./Navbar";
 import LoginPage from "./LoginPage";
 import DashboardStats from "./DashboardStats";

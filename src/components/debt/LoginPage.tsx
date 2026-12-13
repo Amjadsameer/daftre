@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Wallet, Lock, Mail, Sun, Moon, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase } from '@/integrations/external-supabase/client';
 import { useTheme } from '@/lib/theme';
 
 export default function LoginPage() {

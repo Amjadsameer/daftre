@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Ledger data is offline-first: `src/lib/sync-engine.ts` keeps a localStorage cache + ordered op queue and syncs straight to Cloud tables via the browser client; RLS (`owner_id = auth.uid()`) is the only access gate. Why: the app must keep working without internet.
+- Ledger data is offline-first: `src/lib/sync-engine.ts` keeps a localStorage cache + ordered op queue and syncs straight to the user's external Supabase tables via the browser client; the external project's RLS is the access gate. Why: the app must keep working without internet without an intermediate API server.
 - The `/` route uses `ssr: false` because everything it renders comes from browser storage.
 - Service worker registers only through `src/lib/register-sw.ts` (vite-plugin-pwa generateSW, never in preview/dev). Why: SW in preview breaks Lovable previews.
 - Migration status lives in `.lovable/migrate-external-project/ledger.json`.
