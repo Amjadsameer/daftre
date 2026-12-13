@@ -13,6 +13,19 @@ const t = (customer_id: string, type: "credit" | "debit", amount: number, profit
 });
 
 describe("calculateFinancialStats", () => {
+  it.each([
+    { owed: 100, deposits: 30, expected: 70 },
+    { owed: 30, deposits: 100, expected: -70 },
+    { owed: 50, deposits: 50, expected: 0 },
+    { owed: 0, deposits: 0, expected: 0 },
+    { owed: 100.5, deposits: 30.25, expected: 70.25 },
+  ])("net amount is debts $owed minus deposits $deposits = $expected", ({ owed, deposits, expected }) => {
+    const stats = calculateFinancialStats(
+      [c("a"), c("b")],
+      [t("a", "debit", owed, 999), t("b", "credit", deposits)],
+    );
+    expect(stats.netProfit).toBe(expected);
+  });
   it("debit lowers balance, credit raises it; totals split by sign; profit sums", () => {
     const s = calculateFinancialStats(
       [c("a"), c("b")],

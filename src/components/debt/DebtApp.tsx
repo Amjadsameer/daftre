@@ -123,7 +123,7 @@ export default function DebtApp() {
           </div>
         )}
         <DashboardStats
-          totalProfit={stats.totalProfit}
+          netProfit={stats.netProfit}
           totalDebtsOwedToMe={stats.totalDebtsOwedToMe}
           totalCustomerDeposits={stats.totalCustomerDeposits}
         />

@@ -35,3 +35,4 @@ use the editor.
 - Service worker registers only through `src/lib/register-sw.ts` (vite-plugin-pwa generateSW, never in preview/dev). Why: SW in preview breaks Lovable previews.
 - Migration status lives in `.lovable/migrate-external-project/ledger.json`.
 - Keep install-prompt handling in `InstallAppButton`: use the browser event only once, offer platform instructions when unavailable, and hide in standalone mode. Why: installation availability belongs to the browser, not account state.
+- Derive the dashboard net amount in `calculateFinancialStats` and pass it to `DashboardStats`; keep it separate from transaction profit. Why: all displayed financial totals must share the offline snapshot and one tested calculation.

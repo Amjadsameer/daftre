@@ -204,7 +204,8 @@ export function calculateFinancialStats(customers: Customer[], transactions: Tra
     if (b < 0) totalDebtsOwedToMe += Math.abs(b);
     else if (b > 0) totalCustomerDeposits += b;
   });
-  return { balances, totalProfit, totalDebtsOwedToMe, totalCustomerDeposits };
+  const netProfit = totalDebtsOwedToMe - totalCustomerDeposits;
+  return { balances, totalProfit, totalDebtsOwedToMe, totalCustomerDeposits, netProfit };
 }
 
 export function formatILS(value: unknown) {
