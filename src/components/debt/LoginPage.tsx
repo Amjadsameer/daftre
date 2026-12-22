@@ -1,3 +1,4 @@
+import { useCurrency } from "@/lib/currency-context";
 import LanguageButton from "./LanguageButton";
 import { useLanguage } from "@/lib/language";
 import { useState } from 'react';
@@ -8,6 +9,7 @@ import InstallAppButton from './InstallAppButton';
 
 export default function LoginPage() {
   const { t, language } = useLanguage();
+  const { symbol } = useCurrency();
   const { theme, toggleTheme } = useTheme();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [info, setInfo] = useState('');
@@ -69,7 +71,7 @@ export default function LoginPage() {
           </div>
           <h1 className="text-2xl font-extrabold">{t("دفتر الديون التجاري")}</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            {t("سجل دخولك لإدارة حسابات الزبائن بالشيكل (₪)")}
+            {t("ادخل على حسابك وتابع مصاري الزبائن ({symbol})", { symbol })}
           </p>
         </div>
 

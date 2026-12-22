@@ -7,7 +7,7 @@ import {
   Phone,
   Trash2,
 } from 'lucide-react';
-import { formatILS } from '@/lib/sync-engine';
+import { useCurrency } from '@/lib/currency-context';
 import { callingCountries, splitPhone, whatsappNumber } from '@/lib/whatsapp-phone';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -21,6 +21,7 @@ export default function CustomerDetailsModal({
   onDeleteCustomer,
 }: any) {
   const { t, language } = useLanguage();
+  const { formatMoney, symbol } = useCurrency();
   const [txType, setTxType] = useState('debit'); // 'credit' (+ إيداع) | 'debit' (- خصم/دين)
   const [amount, setAmount] = useState('');
   const [profit, setProfit] = useState('');
@@ -62,10 +63,10 @@ export default function CustomerDetailsModal({
     setShareError(false);
     const statusText =
       balance < 0
-        ? t("الرصيد المستحق عليك (دين): {amount}", { amount: formatILS(Math.abs(balance)) })
+        ? t("الرصيد المستحق عليك (دين): {amount}", { amount: formatMoney(Math.abs(balance)) })
         : balance > 0
-        ? t("رصيدك المتوفر عندنا: {amount}", { amount: formatILS(balance) })
-        : t("حسابك صافي (0 ₪)");
+        ? t("رصيدك المتوفر عندنا: {amount}", { amount: formatMoney(balance) })
+        : t("حسابك صافي ({amount})", { amount: formatMoney(0) });
 
     const msg = t("مرحباً {name}،\nملخص حسابك الحالي:\n{status}\nشكراً لتعاملك معنا.", { name: customer.name, status: statusText });
     const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
@@ -186,7 +187,7 @@ export default function CustomerDetailsModal({
               }`}
               dir="ltr"
             >
-              {formatILS(Math.abs(balance))}
+              {formatMoney(Math.abs(balance))}
             </p>
           </div>
 
@@ -224,7 +225,7 @@ export default function CustomerDetailsModal({
 
             <div className="grid grid-cols-1 gap-3">
               <div>
-                <label className="block text-xs font-bold mb-1">{t("المبلغ (₪)")}</label>
+                <label className="block text-xs font-bold mb-1">{t("المبلغ ({symbol})", { symbol })}</label>
                 <input
                   type="number"
                   step="0.01"
@@ -293,7 +294,7 @@ export default function CustomerDetailsModal({
                           </span>
                           {Number(tx.profit) > 0 && (
                             <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                              {t("ربح:")} {formatILS(tx.profit)}
+                              {t("ربح:")} {formatMoney(tx.profit)}
                             </span>
                           )}
                         </div>
@@ -316,7 +317,7 @@ export default function CustomerDetailsModal({
                           }`}
                           dir="ltr"
                         >
-                          {isCredit ? '+' : '-'} {formatILS(tx.amount)}
+                          {isCredit ? '+' : '-'} {formatMoney(tx.amount)}
                         </span>
                         <button
                           type="button"

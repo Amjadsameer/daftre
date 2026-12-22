@@ -1,4 +1,7 @@
 export const english: Record<string, string> = {
+  "المبلغ ({symbol})": "Amount ({symbol})",
+  "حسابك صافي ({amount})": "Your account is settled ({amount})",
+  "ادخل على حسابك وتابع مصاري الزبائن ({symbol})": "Sign in to manage customer accounts ({symbol})",
   "إضافة زبون جديد": "Add customer",
   "اسم الزبون": "Customer name",
   "مثلاً: أحمد محمود": "e.g. Ahmed Mahmoud",

@@ -1,3 +1,4 @@
+import { CurrencyProvider } from "@/lib/currency-context";
 import { useLanguage } from "@/lib/language";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
@@ -24,6 +25,10 @@ import {
 } from "@/lib/sync-engine";
 
 export default function DebtApp() {
+  return <CurrencyProvider><DebtLedger /></CurrencyProvider>;
+}
+
+function DebtLedger() {
   const { t, language } = useLanguage();
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);

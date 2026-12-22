@@ -1,7 +1,7 @@
 import { useLanguage } from "@/lib/language";
 import { useMemo, useState } from 'react';
 import { Search, UserPlus, Phone, ChevronLeft } from 'lucide-react';
-import { formatILS } from '@/lib/sync-engine';
+import { useCurrency } from '@/lib/currency-context';
 
 export default function CustomerList({
   customers,
@@ -10,6 +10,7 @@ export default function CustomerList({
   onSelectCustomer,
 }: any) {
   const { t, language } = useLanguage();
+  const { formatMoney, symbol } = useCurrency();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all'); // 'all' | 'debt' | 'credit'
 
@@ -120,7 +121,7 @@ export default function CustomerList({
                         }`}
                         dir="ltr"
                       >
-                        {formatILS(Math.abs(bal))}
+                        {formatMoney(Math.abs(bal))}
                       </span>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 text-center">
                         {isDebt ? t("عليه دين") : isCredit ? t("له رصيد") : t("حساب صافي")}

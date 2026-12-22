@@ -1,5 +1,5 @@
 # Current work
 
-- [x] Simplify Arabic into everyday colloquial wording without changing English or ledger data.
-- [x] Add country-code and phone selection before WhatsApp sharing.
-- [x] Check Arabic/English, phone formatting, and sharing on desktop and phone with fixture data.
+- [x] Choose currency symbol from IP-country metadata without converting ledger amounts.
+- [x] Apply currency to totals, customers, transactions, and WhatsApp.
+- [ ] Verify currency behaviour and fallback; real IP detection requires a published-host check.

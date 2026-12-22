@@ -38,3 +38,5 @@ use the editor.
 - Derive the dashboard net amount in `calculateFinancialStats` and pass it to `DashboardStats`; keep it separate from transaction profit. Why: all displayed financial totals must share the offline snapshot and one tested calculation.
 
 - Keep UI translations and locale direction in the shared language provider; never translate stored customer names or notes. Why: language switching must leave ledger data unchanged.
+
+- Currency display lives in the shared CurrencyProvider and uses IP-country metadata from the same-origin endpoint; never convert ledger values or infer currency from language/phone. Why: geolocation changes presentation only.

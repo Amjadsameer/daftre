@@ -1,6 +1,6 @@
 import { useLanguage } from "@/lib/language";
 import { ArrowDownLeft, PiggyBank, Wallet } from 'lucide-react';
-import { formatILS } from '@/lib/sync-engine';
+import { useCurrency } from '@/lib/currency-context';
 
 export default function DashboardStats({
   totalDebtsOwedToMe,
@@ -8,11 +8,12 @@ export default function DashboardStats({
   netProfit,
 }: { totalDebtsOwedToMe: number; totalCustomerDeposits: number; netProfit: number }) {
   const { t, language } = useLanguage();
+  const { formatMoney, symbol } = useCurrency();
   const cards = [
     {
       title: t("الديون (لك عند الناس)"),
       subtitle: t("مبالغ مستحقة على الزبائن"),
-      value: formatILS(totalDebtsOwedToMe),
+      value: formatMoney(totalDebtsOwedToMe),
       icon: ArrowDownLeft,
       accent: 'text-rose-600 dark:text-rose-400',
       iconBg: 'bg-rose-100 dark:bg-rose-950/70',
@@ -21,7 +22,7 @@ export default function DashboardStats({
     {
       title: t("مصاري الناس عندك"),
       subtitle: t("أرصدة موجبة / أمانات للزبائن"),
-      value: formatILS(totalCustomerDeposits),
+      value: formatMoney(totalCustomerDeposits),
       icon: PiggyBank,
       accent: 'text-sky-600 dark:text-sky-400',
       iconBg: 'bg-sky-100 dark:bg-sky-950/70',
@@ -68,7 +69,7 @@ export default function DashboardStats({
           </div>
         </div>
         <p className={`break-words text-2xl sm:text-3xl font-extrabold mt-4 ${netProfit < 0 ? 'text-rose-600 dark:text-rose-400' : netProfit > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-200'}`} dir="ltr">
-          {formatILS(netProfit)}
+          {formatMoney(netProfit)}
         </p>
       </div>
     </section>
