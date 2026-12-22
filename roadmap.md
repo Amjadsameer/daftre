@@ -1,5 +1,5 @@
 # Current work
 
-- [x] Add Arabic/English translations and a language switch on sign-in and the ledger.
-- [x] Preserve locale choice, text direction, customer data, shekel amounts and offline behavior.
-- [x] Check language switching and translated forms on desktop and phone with fixture data.
+- [x] Simplify Arabic into everyday colloquial wording without changing English or ledger data.
+- [x] Add country-code and phone selection before WhatsApp sharing.
+- [x] Check Arabic/English, phone formatting, and sharing on desktop and phone with fixture data.

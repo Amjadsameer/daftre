@@ -8,6 +8,8 @@ import {
   Trash2,
 } from 'lucide-react';
 import { formatILS } from '@/lib/sync-engine';
+import { callingCountries, splitPhone, whatsappNumber } from '@/lib/whatsapp-phone';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function CustomerDetailsModal({
   customer,
@@ -23,6 +25,11 @@ export default function CustomerDetailsModal({
   const [amount, setAmount] = useState('');
   const [profit, setProfit] = useState('');
   const [note, setNote] = useState('');
+  const [shareOpen, setShareOpen] = useState(false);
+  const [countryCode, setCountryCode] = useState(() => splitPhone(customer.phone || '').code);
+  const [sharePhone, setSharePhone] = useState(() => splitPhone(customer.phone || '').phone);
+  const [customCode, setCustomCode] = useState('');
+  const [shareError, setShareError] = useState(false);
 
   const customerTxs = useMemo(() => {
     return transactions
@@ -50,7 +57,9 @@ export default function CustomerDetailsModal({
   };
 
   const handleWhatsAppShare = () => {
-    const cleanPhone = customer.phone.replace(/[^0-9]/g, '');
+    const cleanPhone = whatsappNumber(sharePhone, countryCode === 'other' ? customCode : countryCode);
+    if (!cleanPhone) { setShareError(true); return; }
+    setShareError(false);
     const statusText =
       balance < 0
         ? t("الرصيد المستحق عليك (دين): {amount}", { amount: formatILS(Math.abs(balance)) })
@@ -85,8 +94,10 @@ export default function CustomerDetailsModal({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={handleWhatsAppShare}
+              onClick={() => { setShareOpen((value) => !value); setShareError(false); }}
               title={t("إرسال ملخص عبر واتساب")}
+              aria-label={t("إرسال ملخص عبر واتساب")}
+              aria-expanded={shareOpen}
               className="p-2 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 hover:bg-emerald-100 transition"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -113,6 +124,36 @@ export default function CustomerDetailsModal({
 
         {/* المحتوى القابل للتمرير */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+          {shareOpen && (
+            <section aria-label={t('إرسال ملخص عبر واتساب')} className="rounded-xl border border-border bg-muted/40 p-4 space-y-3">
+              <p className="text-sm">{t('اختار مقدمة البلد وتأكد من الرقم، بعدين افتح واتساب.')}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="min-w-0 space-y-1">
+                  <label htmlFor="share-country" className="text-sm font-bold">{t('مقدمة البلد')}</label>
+                  <Select value={countryCode} onValueChange={(value) => { setCountryCode(value); setShareError(false); }} dir={language === 'ar' ? 'rtl' : 'ltr'}>
+                    <SelectTrigger id="share-country" aria-label={t('مقدمة البلد')}><SelectValue placeholder={t('مقدمة البلد')} /></SelectTrigger>
+                    <SelectContent>
+                      {callingCountries.map(({ code, name }) => <SelectItem key={code} value={code}>{t(name)} <span dir="ltr" className="inline-block">(+{code})</span></SelectItem>)}
+                      <SelectItem value="other">{t('بلد ثاني')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <label htmlFor="share-phone" className="text-sm font-bold">{t('رقم الجوال')}</label>
+                  <input id="share-phone" type="tel" dir="ltr" value={sharePhone} onChange={(e) => { setSharePhone(e.target.value); setShareError(false); }} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" />
+                </div>
+              </div>
+              {countryCode === 'other' && <div className="space-y-1">
+                <label htmlFor="share-custom-code" className="text-sm font-bold">{t('مقدمة ثانية')}</label>
+                <input id="share-custom-code" type="tel" dir="ltr" placeholder="+…" value={customCode} onChange={(e) => { setCustomCode(e.target.value); setShareError(false); }} className="block h-9 w-full rounded-md border border-input bg-background px-3 text-sm" />
+              </div>}
+              {shareError && <p role="alert" className="text-sm text-destructive">{t('تأكد من مقدمة البلد ورقم الموبايل.')}</p>}
+              <div className="flex gap-2">
+                <button type="button" onClick={handleWhatsAppShare} className="min-h-10 rounded-lg bg-primary text-primary-foreground px-4 text-sm font-bold">{t('فتح واتساب')}</button>
+                <button type="button" onClick={() => setShareOpen(false)} className="min-h-10 rounded-lg border border-border px-4 text-sm">{t('إلغاء')}</button>
+              </div>
+            </section>
+          )}
           {/* بطاقة الرصيد الحالي */}
           <div
             className={`p-4 rounded-2xl border flex items-center justify-between ${

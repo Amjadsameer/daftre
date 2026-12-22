@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { english } from "./translations";
+import { arabic, english } from "./translations";
 
 type Language = "ar" | "en";
 type Params = Record<string, string | number>;
 export function translate(language: Language, text: string, params: Params = {}) {
-  const template = language === "en" ? english[text] ?? text : text;
+  const template = language === "en" ? english[text] ?? text : arabic[text] ?? text;
   return template.replace(/\{(\w+)\}/g, (match, key: string) => String(params[key] ?? match));
 }
 const LanguageContext = createContext({

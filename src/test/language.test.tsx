@@ -28,8 +28,8 @@ describe('Language selection', () => {
 
   it('keeps entered credentials when switching language', () => {
     render(<LanguageProvider><LoginPage /></LanguageProvider>);
-    fireEvent.change(screen.getByLabelText('البريد الإلكتروني'), { target: { value: 'test@example.com' } });
-    fireEvent.change(screen.getByLabelText('كلمة المرور'), { target: { value: 'test-only-password' } });
+    fireEvent.change(screen.getByLabelText(translate('ar', 'البريد الإلكتروني')), { target: { value: 'test@example.com' } });
+    fireEvent.change(screen.getByLabelText(translate('ar', 'كلمة المرور')), { target: { value: 'test-only-password' } });
     fireEvent.click(screen.getByRole('button', { name: 'Switch to English' }));
     expect(screen.getByLabelText('Email')).toHaveValue('test@example.com');
     expect(screen.getByLabelText('Password')).toHaveValue('test-only-password');
