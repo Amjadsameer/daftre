@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/language";
 import { useEffect, useId, useState } from 'react';
 import { Download, X } from 'lucide-react';
 
@@ -7,6 +8,7 @@ interface InstallPromptEvent extends Event {
 }
 
 export default function InstallAppButton() {
+  const { t, language } = useLanguage();
   const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -46,10 +48,10 @@ export default function InstallAppButton() {
       const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       setHelp(embedded || preview
-        ? 'لتثبيت التطبيق، افتح رابط التطبيق المنشور في متصفح الهاتف خارج المعاينة، ثم اضغط «تنزيل التطبيق».'
+        ? "لتثبيت التطبيق، افتح رابط التطبيق المنشور في متصفح الهاتف خارج المعاينة، ثم اضغط «تنزيل التطبيق»."
         : ios
-          ? 'افتح التطبيق في Safari، اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية» وأكّد الإضافة.'
-          : 'من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إذا لم يظهر الخيار، جرّب فتح الرابط في Chrome أو Edge.');
+          ? "افتح التطبيق في Safari، اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية» وأكّد الإضافة."
+          : "من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إذا لم يظهر الخيار، جرّب فتح الرابط في Chrome أو Edge.");
       return;
     }
     setBusy(true);
@@ -57,7 +59,7 @@ export default function InstallAppButton() {
       await prompt.prompt();
       await prompt.userChoice;
     } catch {
-      setHelp('تعذّر فتح نافذة التثبيت. جرّب خيار «تثبيت التطبيق» من قائمة المتصفح.');
+      setHelp("تعذّر فتح نافذة التثبيت. جرّب خيار «تثبيت التطبيق» من قائمة المتصفح.");
     } finally {
       setPrompt(null);
       setBusy(false);
@@ -76,14 +78,14 @@ export default function InstallAppButton() {
         className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-secondary px-3 py-2 text-xs font-bold text-secondary-foreground shadow-sm transition hover:bg-accent disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span>{busy ? 'جاري التثبيت...' : 'تنزيل التطبيق'}</span>
+        <span>{busy ? t("جاري التثبيت...") : t("تنزيل التطبيق")}</span>
       </button>
       {help && (
         <div id={helpId} role="status" className="absolute left-0 top-full mt-2 w-60 max-w-[calc(100vw-5rem)] rounded-xl border border-border bg-popover p-3 text-sm leading-relaxed text-popover-foreground shadow-lg">
-          <button type="button" aria-label="إغلاق إرشادات التثبيت" onClick={() => setHelp('')} className="mb-1 flex h-7 w-7 items-center justify-center rounded-md hover:bg-accent">
+          <button type="button" aria-label={t("إغلاق إرشادات التثبيت")} onClick={() => setHelp('')} className="mb-1 flex h-7 w-7 items-center justify-center rounded-md hover:bg-accent">
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
-          {help}
+          {t(help)}
         </div>
       )}
     </div>

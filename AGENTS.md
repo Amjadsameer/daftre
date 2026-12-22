@@ -36,3 +36,5 @@ use the editor.
 - Migration status lives in `.lovable/migrate-external-project/ledger.json`.
 - Keep install-prompt handling in `InstallAppButton`: use the browser event only once, offer platform instructions when unavailable, and hide in standalone mode. Why: installation availability belongs to the browser, not account state.
 - Derive the dashboard net amount in `calculateFinancialStats` and pass it to `DashboardStats`; keep it separate from transaction profit. Why: all displayed financial totals must share the offline snapshot and one tested calculation.
+
+- Keep UI translations and locale direction in the shared language provider; never translate stored customer names or notes. Why: language switching must leave ledger data unchanged.

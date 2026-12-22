@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/language";
 import { useMemo, useState } from 'react';
 import {
   X,
@@ -17,6 +18,7 @@ export default function CustomerDetailsModal({
   onDeleteTransaction,
   onDeleteCustomer,
 }: any) {
+  const { t, language } = useLanguage();
   const [txType, setTxType] = useState('debit'); // 'credit' (+ إيداع) | 'debit' (- خصم/دين)
   const [amount, setAmount] = useState('');
   const [profit, setProfit] = useState('');
@@ -51,21 +53,18 @@ export default function CustomerDetailsModal({
     const cleanPhone = customer.phone.replace(/[^0-9]/g, '');
     const statusText =
       balance < 0
-        ? `الرصيد المستحق عليك (دين): ${formatILS(Math.abs(balance))}`
+        ? t("الرصيد المستحق عليك (دين): {amount}", { amount: formatILS(Math.abs(balance)) })
         : balance > 0
-        ? `رصيدك المتوفر عندنا: ${formatILS(balance)}`
-        : 'حسابك صافي (0 ₪)';
+        ? t("رصيدك المتوفر عندنا: {amount}", { amount: formatILS(balance) })
+        : t("حسابك صافي (0 ₪)");
 
-    const msg = `مرحباً ${customer.name}،
-ملخص حسابك الحالي:
-${statusText}
-شكراً لتعاملك معنا.`;
+    const msg = t("مرحباً {name}،\nملخص حسابك الحالي:\n{status}\nشكراً لتعاملك معنا.", { name: customer.name, status: statusText });
     const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const handleDeleteCustomerClick = () => {
-    if (window.confirm(`هل أنت متأكد من حذف الزبون "${customer.name}" وجميع حركاته المالية؟`)) {
+    if (window.confirm(t('هل أنت متأكد من حذف الزبون "{name}" وجميع حركاته المالية؟', { name: customer.name }))) {
       onDeleteCustomer(customer.id);
       onClose();
     }
@@ -87,7 +86,7 @@ ${statusText}
             <button
               type="button"
               onClick={handleWhatsAppShare}
-              title="إرسال ملخص عبر واتساب"
+              title={t("إرسال ملخص عبر واتساب")}
               className="p-2 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 hover:bg-emerald-100 transition"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -97,7 +96,7 @@ ${statusText}
             <button
               type="button"
               onClick={handleDeleteCustomerClick}
-              title="حذف الزبون"
+              title={t("حذف الزبون")}
               className="p-2 rounded-lg bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 hover:bg-rose-100 transition"
             >
               <Trash2 className="w-4 h-4" />
@@ -126,14 +125,14 @@ ${statusText}
           >
             <div>
               <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-                حالة الحساب الحالية
+                {t("حالة الحساب الحالية")}
               </p>
               <p className="text-base font-bold mt-0.5">
                 {balance < 0
-                  ? 'عليه دين (لك عنده)'
+                  ? t("عليه دين (لك عنده)")
                   : balance > 0
-                  ? 'له مصاري عندك (رصيد موجب)'
-                  : 'الحساب متوازن (صافي)'}
+                  ? t("له مصاري عندك (رصيد موجب)")
+                  : t("الحساب متوازن (صافي)")}
               </p>
             </div>
             <p
@@ -166,7 +165,7 @@ ${statusText}
                 }`}
               >
                 <PlusCircle className="w-4 h-4" />
-                <span>إضافة فلوس (إيداع)</span>
+                <span>{t("إضافة فلوس (إيداع)")}</span>
               </button>
               <button
                 type="button"
@@ -178,13 +177,13 @@ ${statusText}
                 }`}
               >
                 <MinusCircle className="w-4 h-4" />
-                <span>خصم / دين</span>
+                <span>{t("خصم / دين")}</span>
               </button>
             </div>
 
             <div className="grid grid-cols-1 gap-3">
               <div>
-                <label className="block text-xs font-bold mb-1">المبلغ (₪)</label>
+                <label className="block text-xs font-bold mb-1">{t("المبلغ (₪)")}</label>
                 <input
                   type="number"
                   step="0.01"
@@ -200,12 +199,12 @@ ${statusText}
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">ملاحظة / تفاصيل</label>
+              <label className="block text-xs font-bold mb-1">{t("ملاحظة / تفاصيل")}</label>
               <input
                 type="text"
                 value={note}
                 onChange={(e: any) => setNote(e.target.value)}
-                placeholder="مثلاً: فاتورة بضاعة، دفعة نقدية..."
+                placeholder={t("مثلاً: فاتورة بضاعة، دفعة نقدية...")}
                 className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
@@ -218,18 +217,18 @@ ${statusText}
                   : 'bg-rose-600 hover:bg-rose-700'
               }`}
             >
-              {txType === 'credit' ? 'تأكيد إضافة المبلغ للحساب' : 'تأكيد الخصم / تسجيل الدين'}
+              {txType === 'credit' ? t("تأكيد إضافة المبلغ للحساب") : t("تأكيد الخصم / تسجيل الدين")}
             </button>
           </form>
 
           {/* سجل الحركات */}
           <div>
             <h4 className="font-bold text-sm mb-2.5">
-              سجل الحركات المالية ({customerTxs.length})
+              {t("سجل الحركات المالية")} ({customerTxs.length})
             </h4>
             {customerTxs.length === 0 ? (
               <p className="text-center text-sm text-slate-500 py-6 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl">
-                لا توجد حركات مسجلة لهذا الزبون بعد
+                {t("لا توجد حركات مسجلة لهذا الزبون بعد")}
               </p>
             ) : (
               <div className="space-y-2">
@@ -249,11 +248,11 @@ ${statusText}
                                 : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
                             }`}
                           >
-                            {isCredit ? '+ إيداع' : '- خصم / دين'}
+                            {isCredit ? t("+ إيداع") : t("- خصم / دين")}
                           </span>
                           {Number(tx.profit) > 0 && (
                             <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                              ربح: {formatILS(tx.profit)}
+                              {t("ربح:")} {formatILS(tx.profit)}
                             </span>
                           )}
                         </div>
@@ -263,7 +262,7 @@ ${statusText}
                           </p>
                         )}
                         <p className="text-[11px] text-slate-400 mt-0.5" dir="ltr">
-                          {new Date(tx.created_at).toLocaleString('ar-EG')}
+                          {new Date(tx.created_at).toLocaleString(language === 'ar' ? 'ar-EG' : 'en-US')}
                         </p>
                       </div>
 
@@ -281,12 +280,12 @@ ${statusText}
                         <button
                           type="button"
                           onClick={() => {
-                            if (window.confirm('حذف هذه الحركة المالية؟')) {
+                            if (window.confirm(t("حذف هذه الحركة المالية؟"))) {
                               onDeleteTransaction(tx.id);
                             }
                           }}
                           className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"
-                          title="حذف الحركة"
+                          title={t("حذف الحركة")}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

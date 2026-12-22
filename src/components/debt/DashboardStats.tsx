@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/language";
 import { ArrowDownLeft, PiggyBank, Wallet } from 'lucide-react';
 import { formatILS } from '@/lib/sync-engine';
 
@@ -6,10 +7,11 @@ export default function DashboardStats({
   totalCustomerDeposits,
   netProfit,
 }: { totalDebtsOwedToMe: number; totalCustomerDeposits: number; netProfit: number }) {
+  const { t, language } = useLanguage();
   const cards = [
     {
-      title: 'الديون (لك عند الناس)',
-      subtitle: 'مبالغ مستحقة على الزبائن',
+      title: t("الديون (لك عند الناس)"),
+      subtitle: t("مبالغ مستحقة على الزبائن"),
       value: formatILS(totalDebtsOwedToMe),
       icon: ArrowDownLeft,
       accent: 'text-rose-600 dark:text-rose-400',
@@ -17,8 +19,8 @@ export default function DashboardStats({
       border: 'border-rose-200/80 dark:border-rose-900/50',
     },
     {
-      title: 'مصاري الناس عندك',
-      subtitle: 'أرصدة موجبة / أمانات للزبائن',
+      title: t("مصاري الناس عندك"),
+      subtitle: t("أرصدة موجبة / أمانات للزبائن"),
       value: formatILS(totalCustomerDeposits),
       icon: PiggyBank,
       accent: 'text-sky-600 dark:text-sky-400',
@@ -28,7 +30,7 @@ export default function DashboardStats({
   ];
 
   return (
-    <section aria-label="ملخص الحسابات" className="grid grid-cols-2 gap-3 sm:gap-4">
+    <section aria-label={t("ملخص الحسابات")} className="grid grid-cols-2 gap-3 sm:gap-4">
       {cards.map((card) => {
         const Icon = card.icon;
         return (
@@ -58,8 +60,8 @@ export default function DashboardStats({
       <div className="col-span-2 min-w-0 rounded-2xl bg-white dark:bg-slate-900 border border-border p-4 sm:p-5 shadow-sm">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
           <div className="min-w-0">
-            <p className="text-sm font-bold">الربح الإجمالي</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">اللي إلك عند الناس − مصاري الناس عندك</p>
+            <p className="text-sm font-bold">{t("الربح الإجمالي")}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t("اللي إلك عند الناس − مصاري الناس عندك")}</p>
           </div>
           <div className="p-2.5 rounded-xl bg-secondary text-secondary-foreground">
             <Wallet className="w-5 h-5" aria-hidden="true" />

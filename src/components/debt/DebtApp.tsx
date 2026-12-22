@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/language";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/external-supabase/client";
@@ -23,6 +24,7 @@ import {
 } from "@/lib/sync-engine";
 
 export default function DebtApp() {
+  const { t, language } = useLanguage();
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
@@ -94,7 +96,7 @@ export default function DebtApp() {
   const handleLogout = async () => {
     if (
       snapshot.pendingCount > 0 &&
-      !window.confirm(`لديك ${snapshot.pendingCount} عمليات لم يتم رفعها للسيرفر بعد. هل تريد تسجيل الخروج؟`)
+      !window.confirm(t("لديك {count} عمليات لم يتم رفعها للسيرفر بعد. هل تريد تسجيل الخروج؟", { count: snapshot.pendingCount }))
     )
       return;
     await supabase.auth.signOut();
@@ -119,7 +121,7 @@ export default function DebtApp() {
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
         {!isOnline && (
           <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-semibold">
-            أنت تعمل الآن بدون إنترنت — يتم حفظ جميع الزبائن والحركات محلياً وسيتم رفعها تلقائياً فور عودة الاتصال.
+            {t("أنت تعمل الآن بدون إنترنت — يتم حفظ جميع الزبائن والحركات محلياً وسيتم رفعها تلقائياً فور عودة الاتصال.")}
           </div>
         )}
         <DashboardStats

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import DebtApp from "@/components/debt/DebtApp";
+import { LanguageProvider } from "@/lib/language";
 import { ThemeProvider } from "@/lib/theme";
 
 export const Route = createFileRoute("/")({
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <ThemeProvider>
-      <DebtApp />
+      <LanguageProvider><DebtApp /></LanguageProvider>
     </ThemeProvider>
   );
 }

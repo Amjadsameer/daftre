@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/language";
 import { useState } from "react";
 import { X, ShieldCheck, AlertCircle, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/external-supabase/client";
@@ -14,6 +15,7 @@ export default function SettingsModal({
   isOnline: boolean;
   onClose: () => void;
 }) {
+  const { t, language } = useLanguage();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -51,9 +53,9 @@ export default function SettingsModal({
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-lg">
             <ShieldCheck className="w-5 h-5 text-emerald-500" />
-            <span>تغيير كلمة المرور</span>
+            <span>{t("تغيير كلمة المرور")}</span>
           </div>
-          <button type="button" onClick={onClose} aria-label="إغلاق" className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <button type="button" onClick={onClose} aria-label={t("إغلاق")} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -61,36 +63,36 @@ export default function SettingsModal({
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{error}</span>
+              <span>{t(error)}</span>
             </div>
           )}
           {success && (
             <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>{success}</span>
+              <span>{t(success)}</span>
             </div>
           )}
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            الحساب: <span dir="ltr">{email}</span>
+            {t("الحساب:")} <span dir="ltr">{email}</span>
           </p>
           <div>
-            <label className="block text-sm font-semibold mb-1">كلمة المرور الحالية</label>
+            <label className="block text-sm font-semibold mb-1">{t("كلمة المرور الحالية")}</label>
             <input type="password" required value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className={inputCls} />
           </div>
           <div>
-            <label className="block text-sm font-semibold mb-1">كلمة المرور الجديدة</label>
+            <label className="block text-sm font-semibold mb-1">{t("كلمة المرور الجديدة")}</label>
             <input type="password" required minLength={6} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={inputCls} />
           </div>
           <div>
-            <label className="block text-sm font-semibold mb-1">تأكيد كلمة المرور الجديدة</label>
+            <label className="block text-sm font-semibold mb-1">{t("تأكيد كلمة المرور الجديدة")}</label>
             <input type="password" required minLength={6} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={inputCls} />
           </div>
           <div className="flex items-center gap-2 pt-2">
             <button type="submit" disabled={loading || !isOnline} className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold transition">
-              {loading ? "جاري الحفظ..." : "حفظ التغييرات"}
+              {loading ? t("جاري الحفظ...") : t("حفظ التغييرات")}
             </button>
             <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-              إغلاق
+              {t("إغلاق")}
             </button>
           </div>
         </form>
