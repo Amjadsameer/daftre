@@ -1,3 +1,4 @@
+import { CreditBadge } from "./CreditSummary";
 import { useLanguage } from "@/lib/language";
 import { useMemo, useState } from 'react';
 import { Search, UserPlus, Phone, ChevronLeft } from 'lucide-react';
@@ -6,6 +7,7 @@ import { useCurrency } from '@/lib/currency-context';
 export default function CustomerList({
   customers,
   balances,
+  creditMetrics,
   onAddCustomer,
   onSelectCustomer,
 }: any) {
@@ -103,6 +105,7 @@ export default function CustomerList({
                 >
                   <div className="min-w-0">
                     <p className="font-bold text-base truncate">{customer.name}</p>
+                    {creditMetrics?.[customer.id] && <div className="mt-1 space-y-1"><CreditBadge metrics={creditMetrics[customer.id]} />{bal < 0 && <p className="text-xs text-muted-foreground">{t("الأيام المفتوحة: {days}", { days: creditMetrics[customer.id].openDays })}</p>}</div>}
                     <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
                       <Phone className="w-3.5 h-3.5" />
                       <span dir="ltr">{customer.phone}</span>

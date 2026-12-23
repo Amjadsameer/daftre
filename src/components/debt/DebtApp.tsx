@@ -1,3 +1,5 @@
+import CreditSettings from "./CreditSettings";
+import { calculateCreditMetrics, type CreditPolicy } from "@/lib/credit-risk";
 import { CurrencyProvider } from "@/lib/currency-context";
 import { useLanguage } from "@/lib/language";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -35,6 +37,8 @@ function DebtLedger() {
   const [isOnline, setIsOnline] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [snapshot, setSnapshot] = useState<Snapshot>(emptySnapshot);
+  const [creditPolicy, setCreditPolicy] = useState<CreditPolicy | null>(null);
+  const [customerLimits, setCustomerLimits] = useState<Record<string, number>>({});
   const [showAddCustomer, setShowAddCustomer] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
@@ -64,6 +68,8 @@ function DebtLedger() {
 
   const userId = user?.id;
   useEffect(() => {
+    setCreditPolicy(null);
+    setCustomerLimits({});
     if (!userId) return;
     bindLocalDataToUser(userId);
     setSnapshot(getLocalSnapshot());
@@ -88,6 +94,8 @@ function DebtLedger() {
     () => calculateFinancialStats(snapshot.customers, snapshot.transactions),
     [snapshot.customers, snapshot.transactions],
   );
+  const policyFor = (id: string) => creditPolicy ? { ...creditPolicy, limit: customerLimits[id] ?? creditPolicy.limit } : null;
+  const creditMetrics = Object.fromEntries(snapshot.customers.map(c => [c.id, calculateCreditMetrics(snapshot.transactions, c.id, policyFor(c.id))]));
   const selectedCustomer = useMemo(
     () => snapshot.customers.find((c) => c.id === selectedCustomerId) || null,
     [snapshot.customers, selectedCustomerId],
@@ -134,7 +142,9 @@ function DebtLedger() {
           totalDebtsOwedToMe={stats.totalDebtsOwedToMe}
           totalCustomerDeposits={stats.totalCustomerDeposits}
         />
+        <CreditSettings onApply={setCreditPolicy} />
         <CustomerList
+          creditMetrics={creditMetrics}
           customers={snapshot.customers}
           balances={stats.balances}
           onAddCustomer={() => setShowAddCustomer(true)}
@@ -149,6 +159,10 @@ function DebtLedger() {
       )}
       {selectedCustomer && (
         <CustomerDetailsModal
+          policy={policyFor(selectedCustomer.id)}
+          metrics={creditMetrics[selectedCustomer.id]}
+          customerLimit={customerLimits[selectedCustomer.id] ?? null}
+          onSetCustomerLimit={(limit: number | null) => setCustomerLimits(previous => { const next = { ...previous }; if (limit === null) delete next[selectedCustomer.id]; else next[selectedCustomer.id] = limit; return next; })}
           customer={selectedCustomer}
           transactions={snapshot.transactions}
           balance={stats.balances[selectedCustomer.id] ?? 0}

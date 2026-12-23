@@ -1,3 +1,6 @@
+import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription } from "@/components/ui/alert-dialog";
+import CreditSummary from "./CreditSummary";
+import { assessNewDebt, exceptionNote, validPolicy } from "@/lib/credit-risk";
 import { useLanguage } from "@/lib/language";
 import { useMemo, useState } from 'react';
 import {
@@ -13,6 +16,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 export default function CustomerDetailsModal({
   customer,
+  policy,
+  metrics,
+  customerLimit,
+  onSetCustomerLimit,
   transactions,
   balance,
   onClose,
@@ -26,6 +33,11 @@ export default function CustomerDetailsModal({
   const [amount, setAmount] = useState('');
   const [profit, setProfit] = useState('');
   const [note, setNote] = useState('');
+  const [warningOpen, setWarningOpen] = useState(false);
+  const [exceptionReason, setExceptionReason] = useState('');
+  const [limitInput, setLimitInput] = useState(customerLimit === null ? '' : String(customerLimit));
+  const [limitApplied, setLimitApplied] = useState(false);
+  const assessment = metrics ? assessNewDebt(metrics, Number(amount), policy) : null;
   const [shareOpen, setShareOpen] = useState(false);
   const [countryCode, setCountryCode] = useState(() => splitPhone(customer.phone || '').code);
   const [sharePhone, setSharePhone] = useState(() => splitPhone(customer.phone || '').phone);
@@ -38,23 +50,15 @@ export default function CustomerDetailsModal({
       .sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
   }, [transactions, customer.id]);
 
+  const saveTransaction = (savedNote: string) => {
+    onAddTransaction({ customerId: customer.id, type: txType, amount: Number(amount), profit: Number(profit || 0), note: savedNote });
+    setAmount(''); setProfit(''); setNote(''); setWarningOpen(false); setExceptionReason('');
+  };
   const handleSubmit = (e: any) => {
     e.preventDefault();
-    const numAmount = parseFloat(amount);
-    const numProfit = parseFloat(profit || '0');
-    if (isNaN(numAmount) || numAmount <= 0) return;
-
-    onAddTransaction({
-      customerId: customer.id,
-      type: txType,
-      amount: numAmount,
-      profit: isNaN(numProfit) ? 0 : numProfit,
-      note,
-    });
-
-    setAmount('');
-    setProfit('');
-    setNote('');
+    if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) return;
+    if (txType === 'debit' && assessment?.warn) { setWarningOpen(true); setExceptionReason(''); return; }
+    saveTransaction(note);
   };
 
   const handleWhatsAppShare = () => {
@@ -116,6 +120,7 @@ export default function CustomerDetailsModal({
             <button
               type="button"
               onClick={onClose}
+              aria-label={t("إغلاق")}
               className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <X className="w-5 h-5" />
@@ -191,6 +196,17 @@ export default function CustomerDetailsModal({
             </p>
           </div>
 
+          {metrics && <CreditSummary metrics={metrics} />}
+          {validPolicy(policy) && <form className="rounded-xl border border-border p-4 space-y-2" onSubmit={e => {
+            e.preventDefault(); const value = Number(limitInput);
+            if (limitInput.trim() && (!Number.isFinite(value) || value <= 0)) return;
+            onSetCustomerLimit(limitInput.trim() ? value : null); setLimitApplied(true); setWarningOpen(false);
+          }}>
+            <label htmlFor="customer-credit-limit" className="text-sm font-bold">{t('السقف الخاص لهالزبون ({symbol})', { symbol })}</label>
+            <input id="customer-credit-limit" className="w-full rounded-lg border border-input bg-background p-2" type="number" min="0.01" step="0.01" value={limitInput} onChange={e => { setLimitInput(e.target.value); setLimitApplied(false); }} placeholder={t('اتركه فاضي لاستخدام سقف المحل')} />
+            <button type="submit" className="rounded-lg border border-border px-3 py-2 text-sm font-bold">{t('طبّق سقف الزبون')}</button>
+            {limitApplied && <p role="status" className="text-sm">{t('تم تطبيق سقف الزبون')}</p>}
+          </form>}
           {/* نموذج إضافة حركة مالية جديدة */}
           <form
             onSubmit={handleSubmit}
@@ -199,7 +215,7 @@ export default function CustomerDetailsModal({
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => setTxType('credit')}
+                onClick={() => { setTxType('credit'); setWarningOpen(false); }}
                 className={`flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm border transition ${
                   txType === 'credit'
                     ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
@@ -211,7 +227,7 @@ export default function CustomerDetailsModal({
               </button>
               <button
                 type="button"
-                onClick={() => setTxType('debit')}
+                onClick={() => { setTxType('debit'); setWarningOpen(false); }}
                 className={`flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm border transition ${
                   txType === 'debit'
                     ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
@@ -225,14 +241,15 @@ export default function CustomerDetailsModal({
 
             <div className="grid grid-cols-1 gap-3">
               <div>
-                <label className="block text-xs font-bold mb-1">{t("المبلغ ({symbol})", { symbol })}</label>
+                <label htmlFor="transaction-amount" className="block text-xs font-bold mb-1">{t("المبلغ ({symbol})", { symbol })}</label>
                 <input
+                  id="transaction-amount"
                   type="number"
                   step="0.01"
                   min="0.01"
                   required
                   value={amount}
-                  onChange={(e: any) => setAmount(e.target.value)}
+                  onChange={(e: any) => { setAmount(e.target.value); setWarningOpen(false); }}
                   placeholder="0.00"
                   className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
@@ -251,6 +268,7 @@ export default function CustomerDetailsModal({
               />
             </div>
 
+            {!validPolicy(policy) && txType === 'debit' && <p className="text-xs text-muted-foreground">{t('ما حددت قواعد السداد؛ الدين رح يتسجل بدون فحص السقف والتأخير.')}</p>}
             <button
               type="submit"
               className={`w-full py-2.5 rounded-xl font-bold text-white transition ${
@@ -263,6 +281,25 @@ export default function CustomerDetailsModal({
             </button>
           </form>
 
+          {assessment && validPolicy(policy) && <AlertDialog open={warningOpen} onOpenChange={setWarningOpen}><AlertDialogContent dir={language === "ar" ? "rtl" : "ltr"} className="w-[calc(100%-2rem)] max-h-[90vh] overflow-y-auto rounded-xl border-2 border-destructive bg-card p-4 space-y-3">
+            <AlertDialogTitle className="font-bold text-destructive">{t('قبل ما تسجّل الدين')}</AlertDialogTitle>
+            <AlertDialogDescription asChild><div className="space-y-1 text-sm">
+              <p>{t('الدين بعد الحركة: {amount}', { amount: formatMoney(assessment.projectedDebt) })}</p>
+              {assessment.excess > 0 && <p>{t('رح يتجاوز السقف بـ {amount}', { amount: formatMoney(assessment.excess) })}</p>}
+              {metrics.openDays > policy.days && <p>{t('صارله {days} يوم بدون تسديد كامل؛ المسموح {allowed} يوم', { days: metrics.openDays, allowed: policy.days })}</p>}
+              {assessment.nearLimit && <p>{t('قريب من السقف: {percent}٪ بعد الحركة', { percent: Number((assessment.projectedDebt / policy.limit * 100).toFixed(1)) })}</p>}
+              {assessment.slowRepayment && <p>{t('سداد الديون السابقة بطيء أو مش مستقر')}</p>}
+            </div></AlertDialogDescription>
+            <form className="space-y-3" onSubmit={e => { e.preventDefault(); if (!exceptionReason.trim() || !Number.isFinite(Number(amount)) || Number(amount) <= 0) return; saveTransaction(exceptionNote(note, exceptionReason, metrics, assessment.projectedDebt, policy)); }}>
+              <label htmlFor="credit-exception-reason" className="block text-sm font-bold">{t('سبب الاستثناء')}</label>
+              <input id="credit-exception-reason" autoFocus required maxLength={500} value={exceptionReason} onChange={e => setExceptionReason(e.target.value)} placeholder={t('اكتب ليش وافقت على الدين رغم التنبيه')} className="w-full rounded-lg border border-input bg-background p-2" />
+              <div className="flex flex-wrap gap-2">
+                <button type="submit" disabled={!exceptionReason.trim()} className="rounded-lg bg-destructive px-3 py-2 font-bold text-destructive-foreground disabled:opacity-50">{t('سجّل كاستثناء')}</button>
+                <button type="button" onClick={() => { setWarningOpen(false); setExceptionReason(''); }} className="rounded-lg border border-border px-3 py-2">{t('غيّر الحركة')}</button>
+                <button type="button" onClick={() => { setWarningOpen(false); setAmount(''); setExceptionReason(''); }} className="rounded-lg border border-border px-3 py-2">{t('إلغاء')}</button>
+              </div>
+            </form>
+          </AlertDialogContent></AlertDialog>}
           {/* سجل الحركات */}
           <div>
             <h4 className="font-bold text-sm mb-2.5">
@@ -299,7 +336,7 @@ export default function CustomerDetailsModal({
                           )}
                         </div>
                         {tx.note && (
-                          <p className="text-sm text-slate-700 dark:text-slate-200 mt-1 truncate">
+                          <p className="text-sm text-slate-700 dark:text-slate-200 mt-1 whitespace-pre-wrap break-words">
                             {tx.note}
                           </p>
                         )}
