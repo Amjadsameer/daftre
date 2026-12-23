@@ -1,5 +1,5 @@
 import CreditSettings from "./CreditSettings";
-import { calculateCreditMetrics, type CreditPolicy } from "@/lib/credit-risk";
+import { calculateCreditMetrics, validPolicy, type CreditPolicy } from "@/lib/credit-risk";
 import { CurrencyProvider } from "@/lib/currency-context";
 import { useLanguage } from "@/lib/language";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -26,8 +26,41 @@ import {
   type Snapshot,
 } from "@/lib/sync-engine";
 
+const policyKey = (userId: string) => `daftre:credit-policy:${userId}`;
+const limitsKey = (userId: string) => `daftre:customer-limits:${userId}`;
+
+function readStoredPolicy(userId: string): CreditPolicy | null {
+  try {
+    const raw = localStorage.getItem(policyKey(userId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CreditPolicy;
+    return validPolicy(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function readStoredLimits(userId: string): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(limitsKey(userId));
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const next: Record<string, number> = {};
+    for (const [id, val] of Object.entries(parsed)) {
+      if (typeof val === "number" && Number.isFinite(val) && val > 0) next[id] = val;
+    }
+    return next;
+  } catch {
+    return {};
+  }
+}
+
 export default function DebtApp() {
-  return <CurrencyProvider><DebtLedger /></CurrencyProvider>;
+  return (
+    <CurrencyProvider>
+      <DebtLedger />
+    </CurrencyProvider>
+  );
 }
 
 function DebtLedger() {
@@ -53,7 +86,6 @@ function DebtLedger() {
 
   useEffect(() => {
     setIsOnline(navigator.onLine);
-    // getSession reads the stored session, so the app opens offline too.
     supabase.auth.getSession().then(({ data }) => {
       setUser(data.session?.user ?? null);
       setAuthReady(true);
@@ -68,13 +100,49 @@ function DebtLedger() {
 
   const userId = user?.id;
   useEffect(() => {
-    setCreditPolicy(null);
-    setCustomerLimits({});
-    if (!userId) return;
+    if (!userId) {
+      setCreditPolicy(null);
+      setCustomerLimits({});
+      return;
+    }
+    setCreditPolicy(readStoredPolicy(userId));
+    setCustomerLimits(readStoredLimits(userId));
     bindLocalDataToUser(userId);
     setSnapshot(getLocalSnapshot());
     if (navigator.onLine) runSync();
   }, [userId, runSync]);
+
+  const handleApplyPolicy = useCallback(
+    (policy: CreditPolicy) => {
+      setCreditPolicy(policy);
+      if (!userId) return;
+      try {
+        localStorage.setItem(policyKey(userId), JSON.stringify(policy));
+      } catch {
+        // Ignore storage quota errors
+      }
+    },
+    [userId],
+  );
+
+  const handleSetCustomerLimit = useCallback(
+    (customerId: string, limit: number | null) => {
+      setCustomerLimits((previous) => {
+        const next = { ...previous };
+        if (limit === null) delete next[customerId];
+        else next[customerId] = limit;
+        if (userId) {
+          try {
+            localStorage.setItem(limitsKey(userId), JSON.stringify(next));
+          } catch {
+            // Ignore storage quota errors
+          }
+        }
+        return next;
+      });
+    },
+    [userId],
+  );
 
   useEffect(() => {
     const on = () => {
@@ -94,8 +162,11 @@ function DebtLedger() {
     () => calculateFinancialStats(snapshot.customers, snapshot.transactions),
     [snapshot.customers, snapshot.transactions],
   );
-  const policyFor = (id: string) => creditPolicy ? { ...creditPolicy, limit: customerLimits[id] ?? creditPolicy.limit } : null;
-  const creditMetrics = Object.fromEntries(snapshot.customers.map(c => [c.id, calculateCreditMetrics(snapshot.transactions, c.id, policyFor(c.id))]));
+  const policyFor = (id: string) =>
+    creditPolicy ? { ...creditPolicy, limit: customerLimits[id] ?? creditPolicy.limit } : null;
+  const creditMetrics = Object.fromEntries(
+    snapshot.customers.map((c) => [c.id, calculateCreditMetrics(snapshot.transactions, c.id, policyFor(c.id))]),
+  );
   const selectedCustomer = useMemo(
     () => snapshot.customers.find((c) => c.id === selectedCustomerId) || null,
     [snapshot.customers, selectedCustomerId],
@@ -109,7 +180,11 @@ function DebtLedger() {
   const handleLogout = async () => {
     if (
       snapshot.pendingCount > 0 &&
-      !window.confirm(t("لديك {count} عمليات لم يتم رفعها للسيرفر بعد. هل تريد تسجيل الخروج؟", { count: snapshot.pendingCount }))
+      !window.confirm(
+        t("لديك {count} عمليات لم يتم رفعها للسيرفر بعد. هل تريد تسجيل الخروج؟", {
+          count: snapshot.pendingCount,
+        }),
+      )
     )
       return;
     await supabase.auth.signOut();
@@ -121,7 +196,7 @@ function DebtLedger() {
   if (!user) return <LoginPage />;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div dir={language === "ar" ? "rtl" : "ltr"} className="min-h-screen flex flex-col">
       <Navbar
         username={user.email ?? ""}
         isOnline={isOnline}
@@ -142,7 +217,7 @@ function DebtLedger() {
           totalDebtsOwedToMe={stats.totalDebtsOwedToMe}
           totalCustomerDeposits={stats.totalCustomerDeposits}
         />
-        <CreditSettings onApply={setCreditPolicy} />
+        <CreditSettings policy={creditPolicy} onApply={handleApplyPolicy} />
         <CustomerList
           creditMetrics={creditMetrics}
           customers={snapshot.customers}
@@ -162,7 +237,7 @@ function DebtLedger() {
           policy={policyFor(selectedCustomer.id)}
           metrics={creditMetrics[selectedCustomer.id]}
           customerLimit={customerLimits[selectedCustomer.id] ?? null}
-          onSetCustomerLimit={(limit: number | null) => setCustomerLimits(previous => { const next = { ...previous }; if (limit === null) delete next[selectedCustomer.id]; else next[selectedCustomer.id] = limit; return next; })}
+          onSetCustomerLimit={(limit: number | null) => handleSetCustomerLimit(selectedCustomer.id, limit)}
           customer={selectedCustomer}
           transactions={snapshot.transactions}
           balance={stats.balances[selectedCustomer.id] ?? 0}
