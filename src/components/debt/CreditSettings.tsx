@@ -10,7 +10,7 @@ export default function CreditSettings({
   onApply,
 }: {
   policy: CreditPolicy | null;
-  onApply: (policy: CreditPolicy) => void;
+  onApply: (policy: CreditPolicy) => boolean | void;
 }) {
   const { t } = useLanguage();
   const { symbol } = useCurrency();
@@ -35,17 +35,16 @@ export default function CreditSettings({
   const cls = 'w-full rounded-lg border border-input bg-background px-3 py-2';
 
   return (
-    <details open={policy === null} className="rounded-2xl border border-border bg-card p-4">
+    <details open className="rounded-2xl border border-border bg-card p-4">
       <summary className="cursor-pointer font-bold">{t('قواعد السداد والحد الائتماني')}</summary>
       <p className="my-3 text-sm text-muted-foreground">
-        {t('يتم حفظ القواعد والحدود الفردية محلياً على هذا الجهاز لكل حساب. بدون إعدادات، نعرض الأيام فقط.')}
+        {t('قواعد السداد وحدود الزبائن بتنحفظ بحسابك وبتتزامن بين أجهزتك. بدون نت، بنحفظها على الجهاز لحد ما يرجع الاتصال.')}
       </p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           if (validPolicy(draft)) {
-            onApply(draft);
-            setApplied(true);
+            setApplied(onApply(draft) !== false);
           }
         }}
         className="space-y-3"

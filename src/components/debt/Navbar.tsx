@@ -92,7 +92,7 @@ export default function Navbar({
           <button
             type="button"
             onClick={onOpenSettings}
-            title={t("تغيير اسم المستخدم وكلمة المرور")}
+            title={t("إعدادات الحساب")} aria-label={t("إعدادات الحساب")}
             className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
           >
             <Settings className="w-4 h-4" />

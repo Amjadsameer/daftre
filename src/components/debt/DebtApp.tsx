@@ -1,8 +1,8 @@
-import CreditSettings from "./CreditSettings";
-import { calculateCreditMetrics, validPolicy, type CreditPolicy } from "@/lib/credit-risk";
+import { getCreditSettings, saveCreditSettings, syncCreditSettings, hasPendingCreditSettings } from "@/lib/credit-settings-store";
+import { calculateCreditMetrics, type CreditPolicy } from "@/lib/credit-risk";
 import { CurrencyProvider } from "@/lib/currency-context";
 import { useLanguage } from "@/lib/language";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/external-supabase/client";
 import Navbar from "./Navbar";
@@ -26,35 +26,6 @@ import {
   type Snapshot,
 } from "@/lib/sync-engine";
 
-const policyKey = (userId: string) => `daftre:credit-policy:${userId}`;
-const limitsKey = (userId: string) => `daftre:customer-limits:${userId}`;
-
-function readStoredPolicy(userId: string): CreditPolicy | null {
-  try {
-    const raw = localStorage.getItem(policyKey(userId));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as CreditPolicy;
-    return validPolicy(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-function readStoredLimits(userId: string): Record<string, number> {
-  try {
-    const raw = localStorage.getItem(limitsKey(userId));
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    const next: Record<string, number> = {};
-    for (const [id, val] of Object.entries(parsed)) {
-      if (typeof val === "number" && Number.isFinite(val) && val > 0) next[id] = val;
-    }
-    return next;
-  } catch {
-    return {};
-  }
-}
-
 export default function DebtApp() {
   return (
     <CurrencyProvider>
@@ -76,73 +47,70 @@ function DebtLedger() {
   const [showSettings, setShowSettings] = useState(false);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
 
+  const [creditSyncStatus, setCreditSyncStatus] = useState("إعدادات السداد محفوظة على الجهاز");
+  const userId = user?.id;
+  const currentUserId = useRef<string | undefined>(undefined);
   const runSync = useCallback(async () => {
     if (!navigator.onLine) return;
+    if (!userId) return;
     setSyncing(true);
-    const result = await syncWithServer();
-    setSnapshot(result.snapshot);
-    setSyncing(false);
-  }, []);
+    setCreditSyncStatus("جاري مزامنة قواعد السداد...");
+    try {
+      const [result, credit] = await Promise.all([syncWithServer(), syncCreditSettings(userId)]);
+      if (currentUserId.current !== userId) return;
+      setSnapshot(result.snapshot);
+      setCreditPolicy(credit.data.policy);
+      setCustomerLimits(credit.data.limits);
+      setCreditSyncStatus(credit.error ? "تعذرت مزامنة قواعد السداد. تأكد من تجهيز جدول الإعدادات؛ تغييراتك محفوظة على الجهاز." : "قواعد السداد متزامنة مع حسابك");
+    } finally { if (currentUserId.current === userId) setSyncing(false); }
+  }, [userId]);
 
   useEffect(() => {
     setIsOnline(navigator.onLine);
     supabase.auth.getSession().then(({ data }) => {
+      currentUserId.current = data.session?.user.id;
       setUser(data.session?.user ?? null);
       setAuthReady(true);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+        currentUserId.current = session?.user.id;
         setUser(session?.user ?? null);
       }
     });
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  const userId = user?.id;
   useEffect(() => {
     if (!userId) {
       setCreditPolicy(null);
       setCustomerLimits({});
       return;
     }
-    setCreditPolicy(readStoredPolicy(userId));
-    setCustomerLimits(readStoredLimits(userId));
+    const credit = getCreditSettings(userId);
+    setCreditPolicy(credit.policy);
+    setCustomerLimits(credit.limits);
     bindLocalDataToUser(userId);
     setSnapshot(getLocalSnapshot());
     if (navigator.onLine) runSync();
   }, [userId, runSync]);
 
-  const handleApplyPolicy = useCallback(
-    (policy: CreditPolicy) => {
-      setCreditPolicy(policy);
-      if (!userId) return;
-      try {
-        localStorage.setItem(policyKey(userId), JSON.stringify(policy));
-      } catch {
-        // Ignore storage quota errors
-      }
-    },
-    [userId],
-  );
-
-  const handleSetCustomerLimit = useCallback(
-    (customerId: string, limit: number | null) => {
-      setCustomerLimits((previous) => {
-        const next = { ...previous };
-        if (limit === null) delete next[customerId];
-        else next[customerId] = limit;
-        if (userId) {
-          try {
-            localStorage.setItem(limitsKey(userId), JSON.stringify(next));
-          } catch {
-            // Ignore storage quota errors
-          }
-        }
-        return next;
-      });
-    },
-    [userId],
-  );
+  const saveCredit = (change: Parameters<typeof saveCreditSettings>[1]) => {
+    if (!userId) return;
+    try {
+      const next = saveCreditSettings(userId, change);
+      setCreditPolicy(next.policy);
+      setCustomerLimits(next.limits);
+      setCreditSyncStatus("قواعد السداد محفوظة على الجهاز وبانتظار المزامنة");
+      if (navigator.onLine) void runSync();
+      return true;
+    } catch {
+      setCreditSyncStatus("تعذر حفظ القواعد على الجهاز. جرّب مرة ثانية.");
+      return false;
+    }
+  };
+  const handleApplyPolicy = (policy: CreditPolicy) => saveCredit({ policy });
+  const handleSetCustomerLimit = (customerId: string, limit: number | null) => saveCredit({ customerId, limit });
 
   useEffect(() => {
     const on = () => {
@@ -179,10 +147,10 @@ function DebtLedger() {
 
   const handleLogout = async () => {
     if (
-      snapshot.pendingCount > 0 &&
+      (snapshot.pendingCount > 0 || (userId && hasPendingCreditSettings(userId))) &&
       !window.confirm(
         t("لديك {count} عمليات لم يتم رفعها للسيرفر بعد. هل تريد تسجيل الخروج؟", {
-          count: snapshot.pendingCount,
+          count: snapshot.pendingCount + (userId && hasPendingCreditSettings(userId) ? 1 : 0),
         }),
       )
     )
@@ -200,7 +168,7 @@ function DebtLedger() {
       <Navbar
         username={user.email ?? ""}
         isOnline={isOnline}
-        pendingCount={snapshot.pendingCount}
+        pendingCount={snapshot.pendingCount + (userId && hasPendingCreditSettings(userId) ? 1 : 0)}
         syncing={syncing}
         onSyncNow={runSync}
         onOpenSettings={() => setShowSettings(true)}
@@ -217,7 +185,6 @@ function DebtLedger() {
           totalDebtsOwedToMe={stats.totalDebtsOwedToMe}
           totalCustomerDeposits={stats.totalCustomerDeposits}
         />
-        <CreditSettings policy={creditPolicy} onApply={handleApplyPolicy} />
         <CustomerList
           creditMetrics={creditMetrics}
           customers={snapshot.customers}
@@ -248,7 +215,7 @@ function DebtLedger() {
         />
       )}
       {showSettings && (
-        <SettingsModal email={user.email ?? ""} isOnline={isOnline} onClose={() => setShowSettings(false)} />
+        <SettingsModal email={user.email ?? ""} isOnline={isOnline} policy={creditPolicy} onApplyPolicy={handleApplyPolicy} creditSyncStatus={creditSyncStatus} onClose={() => setShowSettings(false)} />
       )}
     </div>
   );

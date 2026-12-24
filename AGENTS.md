@@ -40,3 +40,5 @@ use the editor.
 - Keep UI translations and locale direction in the shared language provider; never translate stored customer names or notes. Why: language switching must leave ledger data unchanged.
 
 - Currency display lives in the shared CurrencyProvider and uses IP-country metadata from the same-origin endpoint; never convert ledger values or infer currency from language/phone. Why: geolocation changes presentation only.
+
+- Credit preferences sync through the external account-owned `credit_settings` table with a per-account offline patch queue; never store them in auth metadata or the unrelated Cloud database. Why: account settings must follow the ledger identity and preserve offline edits.

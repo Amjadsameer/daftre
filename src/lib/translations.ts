@@ -1,4 +1,13 @@
 export const english: Record<string, string> = {
+  "إعدادات الحساب": "Account settings",
+  "حفظ وتطبيق القواعد": "Save and apply rules",
+  "قواعد السداد وحدود الزبائن بتنحفظ بحسابك وبتتزامن بين أجهزتك. بدون نت، بنحفظها على الجهاز لحد ما يرجع الاتصال.": "Repayment rules and customer limits sync across your devices. Offline changes stay on this device until you reconnect.",
+  "إعدادات السداد محفوظة على الجهاز": "Repayment settings stored on this device",
+  "جاري مزامنة قواعد السداد...": "Syncing repayment rules...",
+  "تعذرت مزامنة قواعد السداد. تأكد من تجهيز جدول الإعدادات؛ تغييراتك محفوظة على الجهاز.": "Repayment sync failed. Make sure the settings table is ready; changes remain on this device.",
+  "قواعد السداد متزامنة مع حسابك": "Repayment rules synced with your account",
+  "قواعد السداد محفوظة على الجهاز وبانتظار المزامنة": "Repayment rules saved on this device, waiting to sync",
+  "تعذر حفظ القواعد على الجهاز. جرّب مرة ثانية.": "Could not save rules on this device. Please try again.",
   "حدّد قواعد السداد": "Set repayment rules",
   "سداد منتظم": "Regular repayment",
   "متأخر": "Late",

@@ -1,3 +1,5 @@
+import CreditSettings from "./CreditSettings";
+import type { CreditPolicy } from "@/lib/credit-risk";
 import { useLanguage } from "@/lib/language";
 import { useState } from "react";
 import { X, ShieldCheck, AlertCircle, CheckCircle2 } from "lucide-react";
@@ -10,10 +12,16 @@ export default function SettingsModal({
   email,
   isOnline,
   onClose,
+  policy,
+  onApplyPolicy,
+  creditSyncStatus,
 }: {
   email: string;
   isOnline: boolean;
   onClose: () => void;
+  policy: CreditPolicy | null;
+  onApplyPolicy: (policy: CreditPolicy) => boolean | void;
+  creditSyncStatus: string;
 }) {
   const { t, language } = useLanguage();
   const [currentPassword, setCurrentPassword] = useState("");
@@ -49,17 +57,22 @@ export default function SettingsModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+      <div role="dialog" aria-modal="true" aria-label={t("إعدادات الحساب")} dir={language === "ar" ? "rtl" : "ltr"} className="w-full max-w-xl max-h-[90dvh] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl">
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-lg">
             <ShieldCheck className="w-5 h-5 text-emerald-500" />
-            <span>{t("تغيير كلمة المرور")}</span>
+            <span>{t("إعدادات الحساب")}</span>
           </div>
           <button type="button" onClick={onClose} aria-label={t("إغلاق")} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
             <X className="w-5 h-5" />
           </button>
         </div>
+        <div className="p-5 pb-0">
+          <CreditSettings policy={policy} onApply={onApplyPolicy} />
+          <p role="status" className="mt-3 text-sm text-muted-foreground">{t(creditSyncStatus)}</p>
+        </div>
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
+          <h2 className="font-bold">{t("تغيير كلمة المرور")}</h2>
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
